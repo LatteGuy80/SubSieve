@@ -1,0 +1,22 @@
+参考项目/
+
+# 构建产物
+bin/
+obj/
+tests/**/bin/
+tests/**/obj/
+
+# 本地运行产物（GUI 配置/内核/输出不入库）
+bin/Debug/net10.0-windows/config/
+bin/Debug/net10.0-windows/output/
+bin/Debug/net10.0-windows/subs-check.exe
+bin/Debug/net10.0-windows/*.zip
+
+# WorkBuddy 工程数据（备份/截图等，不随仓库同步）
+.workbuddy/
+
+# 本地临时文件
+*.log
+*.bak
+*.corrupt.bak
+_*.tmp

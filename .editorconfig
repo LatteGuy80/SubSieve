@@ -1,0 +1,7 @@
+root = true
+
+[*.cs]
+# 本项目是 Windows-only 的 WinForms 桌面程序，TargetFramework 为 net10.0-windows。
+# CA1416 会把每个 WinForms 控件调用都误报为"仅 windows 6.1+ 支持"，产生 800+ 条噪音。
+# 对桌面应用统一关闭该平台兼容性分析；真正的 Windows API 使用不受影响。
+dotnet_diagnostic.CA1416.severity = none

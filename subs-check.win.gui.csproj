@@ -1,0 +1,94 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- 声明最低 Windows 版本，消除 WinForms 控件的 CA1416 平台误报（838 条） -->
+    <SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RootNamespace>subs_check.win.gui</RootNamespace>
+    <AssemblyName>subs-check.win.gui</AssemblyName>
+    <ApplicationIcon>favicon.ico</ApplicationIcon>
+    <StartupObject>subs_check.win.gui.Program</StartupObject>
+
+    <!-- 保留原 AssemblyInfo.cs（版本号 2.0.1.7 等），避免 SDK 自动生成导致 CS0579 冲突 -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+
+    <!-- 确定性构建 -->
+    <Deterministic>true</Deterministic>
+
+    <!-- 排除项目数据目录与参考源码：它们含 .cs/.resx，不能进入编译 glob -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);.workbuddy\**;参考项目\**;tests\**;bin\**;obj\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <!-- Debug / Release：Release 使用单文件自包含发布（用户无需另装 .NET 运行时） -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PlatformTarget>x64</PlatformTarget>
+    <DefineConstants>TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <!-- packages.config -> PackageReference -->
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+    <!-- ProtectedData / ApplicationSettingsBase 在 net10.0-windows 框架内已包含，无需额外包 -->
+  </ItemGroup>
+
+  <!-- 设计器生成文件：保留，并恢复嵌套关系（仅影响 IDE 显示） -->
+  <ItemGroup>
+    <Compile Update="Properties\Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Properties\Settings.Designer.cs">
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <None Update="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+
+  <!-- 窗体 Designer / resx 嵌套 -->
+  <ItemGroup>
+    <Compile Update="Form1.Designer.cs"><DependentUpon>Form1.cs</DependentUpon></Compile>
+    <Compile Update="EditURLs.Designer.cs"><DependentUpon>EditURLs.cs</DependentUpon></Compile>
+    <Compile Update="CheckUpdates.Designer.cs"><DependentUpon>CheckUpdates.cs</DependentUpon></Compile>
+    <Compile Update="MoreYAML.Designer.cs"><DependentUpon>MoreYAML.cs</DependentUpon></Compile>
+    <Compile Update="about.Designer.cs"><DependentUpon>about.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Form1.resx"><DependentUpon>Form1.cs</DependentUpon></EmbeddedResource>
+    <EmbeddedResource Update="EditURLs.resx"><DependentUpon>EditURLs.cs</DependentUpon></EmbeddedResource>
+    <EmbeddedResource Update="CheckUpdates.resx"><DependentUpon>CheckUpdates.cs</DependentUpon></EmbeddedResource>
+    <EmbeddedResource Update="MoreYAML.resx"><DependentUpon>MoreYAML.cs</DependentUpon></EmbeddedResource>
+    <EmbeddedResource Update="about.resx"><DependentUpon>about.cs</DependentUpon></EmbeddedResource>
+  </ItemGroup>
+
+  <!-- 图标资源随产物输出 -->
+  <ItemGroup>
+    <None Remove="favicon.ico" />
+    <None Remove="going.ico" />
+    <Content Include="favicon.ico" />
+    <Content Include="going.ico" />
+  </ItemGroup>
+
+</Project>

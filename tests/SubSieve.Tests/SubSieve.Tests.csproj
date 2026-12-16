@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+  </ItemGroup>
+
+  <!-- 直接链接主项目的纯逻辑源文件，测试的就是真实代码（这些文件不依赖 WinForms） -->
+  <ItemGroup>
+    <Compile Include="../../CoreServices.cs" Link="CoreServices.cs" />
+    <Compile Include="../../P0Services.cs" Link="P0Services.cs" />
+    <Compile Include="../../ConfigModel.cs" Link="ConfigModel.cs" />
+  </ItemGroup>
+
+</Project>
