@@ -22,17 +22,17 @@ Windows 上一款给 [subs-check](https://github.com/beck-8/subs-check) 内核�
 
 ### 2.1 下载与运行
 
-1. 到本仓库 [Releases](../../releases) 页面下载 `subs-check.win.gui.exe`。
+1. 到本仓库 [Releases](../../releases) 页面下载 `SubSieve.exe`。
    - 这是**单文件自包含**程序，不需要另外安装 .NET 运行时。
 - 校验（可选但推荐）：下载同页的 `checksums.txt`，在 PowerShell 里执行：
 
    ```powershell
-   Get-FileHash .\subs-check.win.gui.exe -Algorithm SHA256
+   Get-FileHash .\SubSieve.exe -Algorithm SHA256
    ```
 
    把输出的哈希和 `checksums.txt` 里那一行对比，一致即可放心运行。
 
-2. 双击 `subs-check.win.gui.exe` 启动。第一次启动程序会自动去 GitHub 下载匹配你系统架构（x64 / ARM64）的内核。
+2. 双击 `SubSieve.exe` 启动。第一次启动程序会自动去 GitHub 下载匹配你系统架构（x64 / ARM64）的内核。
 
 3. 在「订阅源」页签填入你的订阅链接，回到「常规」页签点 **启动内核**。
 
@@ -59,7 +59,29 @@ Windows 上一款给 [subs-check](https://github.com/beck-8/subs-check) 内核�
 
 - **关闭窗口**：点击右上角关闭会弹出三选一确认框——「退出程序」（同时停止内核并完全退出）、「最小化到托盘」（后台继续运行，托盘显示图标与气泡提示）、「取消」。
 - **单实例**：程序已在后台/托盘运行时再次双击，会直接恢复已有窗口，不再报“已在运行中”。
-- **测速并发**：GUI 会把 `speed-concurrent` 限制为 `min(8, 并发线程数)`，避免 50 路并发同时测速抢占带宽导致速度读数偏低。
+- **测速并发**：测速并发固定为 8，与测活并发解耦，避免多路同时下载测速文件抢占带宽导致速度读数偏低。
+- **参数提示**：每个参数框（及其标签）鼠标悬停都会显示说明——是什么、推荐值、为什么，按"千兆宽带 + v2rayN 本地订阅"场景给了推荐值。
+
+### 2.3 开箱推荐默认值（千兆宽带 + v2rayN）
+
+程序已按"Windows + 千兆光纤 + v2rayN 本地订阅"预设默认值，安装即可用：
+
+| 参数 | 默认值 | 说明 |
+|---|---|---|
+| 并发线程数 | 64 | 测活并发，只发几 KB 请求，千兆下可调高快速筛完上千节点 |
+| 检查间隔 | 120 分钟 | 2 小时一轮，平衡时效与流量 |
+| 超时时间 | 4000 毫秒 | 免费节点质量参差，4 秒够握手又不拖慢整体 |
+| 测速下限 | 512 KB/s | 约 4Mbps，够看 1080p，门槛放低多留节点 |
+| 测速并发 | 8（固定） | 多路测速会抢带宽导致读数失真 |
+| 测速时间 | 10 秒 | 采样越久越准 |
+| 订阅格式 | 通用订阅 | base64，v2rayN 兼容性最好 |
+| Sub-Store | 开启（默认） | 负责生成 base64.txt 通用订阅，v2rayN 必须依赖它 |
+
+**v2rayN 配套用法**：
+1. 保持「高级 → Sub-Store → 启用 Sub-Store」勾选（默认已开启），跑完一轮后内核会生成 `output/base64.txt`。
+2. 在 v2rayN 里添加订阅，地址填 **`http://127.0.0.1:8199/base64.txt`**（通用订阅，只绑定本机，安全），再点"更新订阅（不通过代理）"即可导入节点。也可以直接点程序顶部的「复制订阅」按钮自动填入。
+3. 注意：**不要用 `all.yaml`**——那是 Clash YAML 格式，v2rayN 会"获取成功但导入失败"。要用 Clash 客户端时才选 `http://127.0.0.1:8199/mihomo.yaml`。
+4. 勾选"节点地址查询"后，节点名会带地区/速度标签，方便挑选。
 
 ---
 
@@ -139,12 +161,12 @@ Sub-Store 用于把测速结果订阅同步到私有 Gist，方便在代理客�
 需要 **.NET 10 SDK**（无需 Visual Studio）。
 
 ```bash
-dotnet restore subs-check.win.gui.csproj
-dotnet build subs-check.win.gui.csproj -c Release
-dotnet publish subs-check.win.gui.csproj -c Release -o out/publish
+dotnet restore SubSieve.csproj
+dotnet build SubSieve.csproj -c Release
+dotnet publish SubSieve.csproj -c Release -o out/publish
 ```
 
-产物是单文件自包含 exe：`out/publish/subs-check.win.gui.exe`（x64，用户无需另装 .NET）。
+产物是单文件自包含 exe：`out/publish/SubSieve.exe`（x64，用户无需另装 .NET）。
 
 生成 SHA-256 校验清单：
 
@@ -161,7 +183,7 @@ CI 已配置在 `.github/workflows/build.yml`：push/PR 自动构建并上传产
 Release 附带的 `checksums.txt` 为 goreleaser 格式（`<sha256>␠␠<文件名>`）。在 PowerShell 中校验：
 
 ```powershell
-Get-FileHash subs-check.win.gui.exe -Algorithm SHA256
+Get-FileHash SubSieve.exe -Algorithm SHA256
 ```
 
 把输出的哈希值与 `checksums.txt` 中对应行比对，一致即文件完整。

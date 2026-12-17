@@ -262,7 +262,7 @@ namespace subs_check.win.gui
                 using (HttpClient client = new HttpClient())
                 {
                     client.Timeout = TimeSpan.FromSeconds(5); // 设置5秒超时
-                    client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) cmliu/SubsCheck-Win-GUI");
+                    client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) SubSieve/1.0.0");
 
                     // 使用异步方式检查URL可访问性
                     HttpResponseMessage response = await client.GetAsync(SubsCheckURLsURL);
@@ -297,7 +297,7 @@ namespace subs_check.win.gui
             // 遍历随机排序后的代理列表
             foreach (string proxyItem in proxyItems)
             {
-                string checkUrl = $"https://{proxyItem}/https://raw.githubusercontent.com/cmliu/SubsCheck-Win-GUI/master/packages.config";
+                string checkUrl = $"https://{proxyItem}/https://raw.githubusercontent.com/LatteGuy80/SubSieve/main/README.md";
 
                 try
                 {
@@ -305,7 +305,7 @@ namespace subs_check.win.gui
                     {
                         client.Timeout = TimeSpan.FromSeconds(5); // 设置5秒超时
                                                                   // 添加User-Agent头，避免被拒绝访问
-                        client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) cmliu/SubsCheck-Win-GUI");
+                        client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) SubSieve/1.0.0");
 
                         // 使用异步方式
                         HttpResponseMessage response = await client.GetAsync(checkUrl);

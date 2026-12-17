@@ -41,7 +41,7 @@ namespace subs_check.win.gui
 
         private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            Process.Start("https://github.com/cmliu/SubsCheck-Win-GUI");
+            Process.Start("https://github.com/LatteGuy80/SubSieve");
         }
 
         private void linkLabel5_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

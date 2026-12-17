@@ -59,7 +59,7 @@
             this.groupBox1.Size = new System.Drawing.Size(144, 89);
             this.groupBox1.TabIndex = 0;
             this.groupBox1.TabStop = false;
-            this.groupBox1.Text = "SubsCheck Win GUI";
+            this.groupBox1.Text = "SubSieve";
             // 
             // label4
             // 

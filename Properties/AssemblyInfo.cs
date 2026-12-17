@@ -5,12 +5,12 @@ using System.Runtime.InteropServices;
 // 有关程序集的一般信息由以下
 // 控制。更改这些特性值可修改
 // 与程序集关联的信息。
-[assembly: AssemblyTitle("SubsCheck Win GUI")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyTitle("SubSieve")]
+[assembly: AssemblyDescription("subs-check 内核的 Windows 图形界面")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("TG:CMLiussss")]
-[assembly: AssemblyProduct("SubsCheck Win GUI")]
-[assembly: AssemblyCopyright("Copyright ©  2025")]
+[assembly: AssemblyCompany("SubSieve")]
+[assembly: AssemblyProduct("SubSieve")]
+[assembly: AssemblyCopyright("Copyright ©  2026")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
@@ -29,5 +29,5 @@ using System.Runtime.InteropServices;
 //      生成号
 //      修订号
 //
-[assembly: AssemblyVersion("2.0.1.7")]
-[assembly: AssemblyFileVersion("2.0.1.7")]
+[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyFileVersion("1.0.0")]

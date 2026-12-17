@@ -38,7 +38,7 @@ namespace subs_check.win.gui
         int downloading = 0;
         private bool isExiting = false;
         private bool exitCleanupStarted = false;
-        private const string ShowWindowEventName = "cmliu/SubsCheck-Win-GUI-Show";
+        private const string ShowWindowEventName = "SubSieve/ShowWindow";
         public Form1()
         {
             InitializeComponent();
@@ -46,35 +46,7 @@ namespace subs_check.win.gui
             if (trayIcon.Icon == null) trayIcon.Icon = SystemIcons.Application;
             originalNotifyIcon = trayIcon.Icon;
 
-            toolTipMain.SetToolTip(numConcurrency, "并发线程数：推荐 宽带峰值/50M。");
-            toolTipMain.SetToolTip(numIntervalMinutes, "检查间隔时间(分钟)：放置后台的时候，下次自动测速的间隔时间。\n\n 双击切换 使用「cron表达式」");
-            toolTipMain.SetToolTip(lblIntervalMinutes, "检查间隔时间(分钟)：放置后台的时候，下次自动测速的间隔时间。\n\n 双击切换 使用「cron表达式」");
-
-            toolTipMain.SetToolTip(numTimeoutMs, "超时时间(毫秒)：节点的最大延迟。");
-            toolTipMain.SetToolTip(numMinSpeedKb, "最低测速结果舍弃(KB/s)。");
-            toolTipMain.SetToolTip(numSpeedSeconds, "下载测试时间(s)：与下载链接大小相关，默认最大测试10s。");
-            toolTipMain.SetToolTip(numWebUiPort, "本地监听端口：用于直接返回测速结果的节点信息，方便 Sub-Store 实现订阅转换。");
-            toolTipMain.SetToolTip(numSubStorePort, "Sub-Store监听端口：用于订阅订阅转换。\n注意：除非你知道你在干什么，否则不要将你的 Sub-Store 暴露到公网，否则可能会被滥用");
-            toolTipMain.SetToolTip(txtSubscriptionUrls, "节点池订阅地址：支持 Link、Base64、Clash 格式的订阅链接。");
-            toolTipMain.SetToolTip(chkIpQuery, "以节点IP查询位置重命名节点。\n质量差的节点可能造成IP查询失败，造成整体检查速度稍微变慢。");
-            toolTipMain.SetToolTip(chkMediaCheck, "是否开启流媒体检测，其中IP欺诈依赖'节点地址查询'，内核版本需要 v2.0.8 以上\n\n示例：美国1 | ⬇️ 5.6MB/s |0%|Netflix|Disney|Openai\n风控值：0% (使用ping0.cc标准)\n流媒体解锁：Netflix、Disney、Openai");
-            toolTipMain.SetToolTip(cboGitHubProxy, "GitHub 代理：代理订阅 GitHub raw 节点池。");
-            toolTipMain.SetToolTip(cboSpeedTestUrl, "测速地址：注意 并发数*节点速度<最大网速 否则测速结果不准确\n尽量不要使用Speedtest，Cloudflare提供的下载链接，因为很多节点屏蔽测速网站。");
-            toolTipMain.SetToolTip(txtWorkerUrl, "将测速结果推送到Worker的地址。");
-            toolTipMain.SetToolTip(txtWorkerToken, "Worker令牌。");
-            toolTipMain.SetToolTip(cboSaveMethod, "测速结果的保存方法。");
-            toolTipMain.SetToolTip(txtGistId, "Gist ID：注意！非Github用户名！");
-            toolTipMain.SetToolTip(txtGithubToken, "Github TOKEN");
-            
-            toolTipMain.SetToolTip(cboOutputFormat, "通用订阅：内置了Sub-Store程序，自适应订阅格式。\nClash订阅：带规则的 Mihomo、Clash 订阅格式。");
-            toolTipMain.SetToolTip(cboClashOverride, "生成带规则的 Clash 订阅所需的覆写规则文件");
-
-            toolTipMain.SetToolTip(chkKeepCount, "保存几个成功的节点，不选代表不限制，内核版本需要 v2.1.0 以上\n如果你的并发数量超过这个参数，那么成功的结果可能会大于这个数值");
-            toolTipMain.SetToolTip(numKeepCount, "保存几个成功的节点，不选代表不限制，内核版本需要 v2.1.0 以上\n如果你的并发数量超过这个参数，那么成功的结果可能会大于这个数值");
-
-            toolTipMain.SetToolTip(txtCron, "支持标准cron表达式，如：\n 0 */2 * * * 表示每2小时的整点执行\n 0 0 */2 * * 表示每2天的0点执行\n 0 0 1 * * 表示每月1日0点执行\n */30 * * * * 表示每30分钟执行一次\n\n 双击切换 使用「分钟倒计时」");
-
-            toolTipMain.SetToolTip(chkAutoStart, "开机启动：勾选后，程序将在Windows启动时自动运行");
+            ApplyParameterHints();
             // 设置通知图标的上下文菜单
             SetupNotifyIconContextMenu();
         }
@@ -274,10 +246,10 @@ namespace subs_check.win.gui
             if (!System.IO.Directory.Exists(configFolderPath))
             {
                 // 文件不存在，可以给用户反馈
-                string 免责声明 = "SubsCheck-Win-GUI 项目仅供教育、研究和安全测试目的而设计和开发。本项目旨在为安全研究人员、学术界人士及技术爱好者提供一个探索和实践网络通信技术的工具。\r\n在下载和使用本项目代码时，使用者必须严格遵守其所适用的法律和规定。使用者有责任确保其行为符合所在地区的法律框架、规章制度及其他相关规定。\r\n\r\n使用条款\r\n\r\n教育与研究用途：本软件仅可用于网络技术和编程领域的学习、研究和安全测试。\r\n禁止非法使用：严禁将 SubsCheck-Win-GUI 用于任何非法活动或违反使用者所在地区法律法规的行为。\r\n使用时限：基于学习和研究目的，建议用户在完成研究或学习后，或在安装后的24小时内，删除本软件及所有相关文件。\r\n免责声明：SubsCheck-Win-GUI 的创建者和贡献者不对因使用或滥用本软件而导致的任何损害或法律问题负责。\r\n用户责任：用户对使用本软件的方式以及由此产生的任何后果完全负责。\r\n无技术支持：本软件的创建者不提供任何技术支持或使用协助。\r\n知情同意：使用 SubsCheck-Win-GUI 即表示您已阅读并理解本免责声明，并同意受其条款的约束。\r\n\r\n请记住：本软件的主要目的是促进学习、研究和安全测试。创作者不支持或认可任何其他用途。使用者应当在合法和负责任的前提下使用本工具。\r\n\r\n同意以上条款请点击\"是 / Yes\"，否则程序将退出。";
+                string 免责声明 = "SubSieve 项目仅供教育、研究和安全测试目的而设计和开发。本项目旨在为安全研究人员、学术界人士及技术爱好者提供一个探索和实践网络通信技术的工具。\r\n在下载和使用本项目代码时，使用者必须严格遵守其所适用的法律和规定。使用者有责任确保其行为符合所在地区的法律框架、规章制度及其他相关规定。\r\n\r\n使用条款\r\n\r\n教育与研究用途：本软件仅可用于网络技术和编程领域的学习、研究和安全测试。\r\n禁止非法使用：严禁将 SubSieve 用于任何非法活动或违反使用者所在地区法律法规的行为。\r\n使用时限：基于学习和研究目的，建议用户在完成研究或学习后，或在安装后的24小时内，删除本软件及所有相关文件。\r\n免责声明：SubSieve 的创建者和贡献者不对因使用或滥用本软件而导致的任何损害或法律问题负责。\r\n用户责任：用户对使用本软件的方式以及由此产生的任何后果完全负责。\r\n无技术支持：本软件的创建者不提供任何技术支持或使用协助。\r\n知情同意：使用 SubSieve 即表示您已阅读并理解本免责声明，并同意受其条款的约束。\r\n\r\n请记住：本软件的主要目的是促进学习、研究和安全测试。创作者不支持或认可任何其他用途。使用者应当在合法和负责任的前提下使用本工具。\r\n\r\n同意以上条款请点击\"是 / Yes\"，否则程序将退出。";
 
                 // 显示带有 "同意" 和 "拒绝" 选项的对话框
-                DialogResult result = MessageBox.Show(免责声明, "SubsCheck-Win-GUI 免责声明", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                DialogResult result = MessageBox.Show(免责声明, "SubSieve 免责声明", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
                 // 如果用户点击 "拒绝" (对应于 No 按钮)
                 if (result == DialogResult.No)
@@ -292,7 +264,7 @@ namespace subs_check.win.gui
             FileVersionInfo myFileVersionInfo = FileVersionInfo.GetVersionInfo(System.Windows.Forms.Application.ExecutablePath);
             当前GUI版本号 = "v" + myFileVersionInfo.FileVersion;
             最新GUI版本号 = 当前GUI版本号;
-            标题 = "SubsCheck Win GUI " + 当前GUI版本号;
+            标题 = "SubSieve " + 当前GUI版本号;
             this.Text = 标题;// + " TG:CMLiussss BY:CM喂饭 干货满满";
             cboSaveMethod.Text = "本地";
             cboOutputFormat.Text = "通用订阅";
@@ -317,14 +289,14 @@ namespace subs_check.win.gui
                     return; // 静默返回，不显示错误
                 }
 
-                var result = await 获取版本号("https://api.github.com/repos/cmliu/SubsCheck-Win-GUI/releases/latest");
+                var result = await 获取版本号("https://api.github.com/repos/LatteGuy80/SubSieve/releases/latest");
                 if (result.Item1 != "未知版本") 
                 {
                     string latestVersion = result.Item1;
                     if (SemanticVersion.IsNewer(latestVersion, 当前GUI版本号))
                     {
                         最新GUI版本号 = latestVersion;
-                        标题 = "SubsCheck Win GUI " + 当前GUI版本号 + $"  发现新版本: {最新GUI版本号} 请及时更新！";
+                        标题 = "SubSieve " + 当前GUI版本号 + $"  发现新版本: {最新GUI版本号} 请及时更新！";
                         this.Text = 标题;
                     }
                 }
@@ -462,30 +434,9 @@ namespace subs_check.win.gui
 
                     const string githubRawPrefix = "https://raw.githubusercontent.com/";
 
-                    string mihomoOverwriteUrl = 读取config字符串(config, "mihomo-overwrite-url");
-                    // 修复：原代码在 null 判断前就调用 IndexOf，缺字段时抛 NRE 中断整个 ReadConfig
-                    int mihomoOverwriteUrlIndex = mihomoOverwriteUrl != null
-                        ? mihomoOverwriteUrl.IndexOf(githubRawPrefix) : -1;
-                    if (mihomoOverwriteUrl != null)
-                    {
-                        if (mihomoOverwriteUrl.Contains("http://127.0.0"))
-                        {
-                            if (mihomoOverwriteUrl.EndsWith("bdg.yaml", StringComparison.OrdinalIgnoreCase))
-                            {
-                                cboClashOverride.Text = "[内置]布丁狗的订阅转换";
-                                await ProcessComboBox5Selection();
-                            }
-                            else if (mihomoOverwriteUrl.EndsWith("ACL4SSR_Online_Full.yaml", StringComparison.OrdinalIgnoreCase))
-                            {
-                                cboClashOverride.Text = "[内置]ACL4SSR_Online_Full";
-                                await ProcessComboBox5Selection();
-                            }
-                        }
-                        else if (mihomoOverwriteUrlIndex > 0) cboClashOverride.Text = mihomoOverwriteUrl.Substring(mihomoOverwriteUrlIndex);
-                        else cboClashOverride.Text = mihomoOverwriteUrl;
-                    }
-
                     // 处理URLs，检查是否包含GitHub raw链接
+                    // 注意：订阅源回显必须先于任何网络下载完成，否则 ProcessComboBox5Selection
+                    // 卡住/抛异常时会把整个 ReadConfig 中断，导致订阅框留白（表现为“订阅源是空的”）。
                     List<string> subUrls = 读取config列表(config, "sub-urls");
                     if (subUrls != null && subUrls.Count > 0)
                     {
@@ -522,6 +473,38 @@ namespace subs_check.win.gui
                     remoteSubUrls = remoteList != null
                         ? SubscriptionService.ParseRemoteList(SubscriptionService.ToText(remoteList))
                         : new List<string>();
+
+                    // 覆写配置回显放在订阅源之后，且用独立 try 隔离：
+                    // 其中的网络下载即使卡住/抛异常，也不再中断订阅框及其余配置字段的读取。
+                    try
+                    {
+                        string mihomoOverwriteUrl = 读取config字符串(config, "mihomo-overwrite-url");
+                        // 修复：原代码在 null 判断前就调用 IndexOf，缺字段时抛 NRE 中断整个 ReadConfig
+                        int mihomoOverwriteUrlIndex = mihomoOverwriteUrl != null
+                            ? mihomoOverwriteUrl.IndexOf(githubRawPrefix) : -1;
+                        if (mihomoOverwriteUrl != null)
+                        {
+                            if (mihomoOverwriteUrl.Contains("http://127.0.0"))
+                            {
+                                if (mihomoOverwriteUrl.EndsWith("bdg.yaml", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    cboClashOverride.Text = "[内置]布丁狗的订阅转换";
+                                    await ProcessComboBox5Selection();
+                                }
+                                else if (mihomoOverwriteUrl.EndsWith("ACL4SSR_Online_Full.yaml", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    cboClashOverride.Text = "[内置]ACL4SSR_Online_Full";
+                                    await ProcessComboBox5Selection();
+                                }
+                            }
+                            else if (mihomoOverwriteUrlIndex > 0) cboClashOverride.Text = mihomoOverwriteUrl.Substring(mihomoOverwriteUrlIndex);
+                            else cboClashOverride.Text = mihomoOverwriteUrl;
+                        }
+                    }
+                    catch (Exception exMihomo)
+                    {
+                        Log($"覆写配置回显失败（不影响订阅源加载）: {exMihomo.Message}", true);
+                    }
 
                     string renamenode = 读取config字符串(config, "rename-node");
                     if (renamenode != null && renamenode == "true") chkIpQuery.Checked = true;
@@ -798,10 +781,12 @@ namespace subs_check.win.gui
                 var config = new Dictionary<string, object>();
 
                 // 从UI控件获取值并添加到字典中
+                // 测活并发：千兆宽带下可以提高到 64，快速筛完大量节点（只发几 KB 请求）。
                 config["concurrent"] = (int)numConcurrency.Value;
-                // 测速并发独立于测活并发：未写该字段时内核会回退到 concurrent（50），
-                // 过多并发测速会互相抢占带宽，导致测出的节点速度明显偏低。
-                config["speed-concurrent"] = Math.Max(1, Math.Min(8, (int)numConcurrency.Value));
+                // 测速并发固定为 8，与测活并发解耦：
+                // 未写该字段时内核会回退到 concurrent，多路同时下载测速文件会互相抢带宽，
+                // 导致测出的速度明显偏低。8 路足够且读数准确，不随测活并发放大。
+                config["speed-concurrent"] = 8;
                 config["check-interval"] = (int)numIntervalMinutes.Value;
                 if (txtCron.Visible) config["cron-expression"] = txtCron.Text;
                 config["timeout"] = (int)numTimeoutMs.Value;
@@ -1154,7 +1139,7 @@ namespace subs_check.win.gui
                     // 清空 rtbLog
                     //rtbLog.Clear();
 
-                    trayIcon.Text = "SubsCheck: 已就绪";
+                    trayIcon.Text = "SubSieve: 已就绪";
 
                     // 启动 subs-check.exe 程序
                     StartSubsCheckProcess();
@@ -1166,7 +1151,7 @@ namespace subs_check.win.gui
                 Log("任务停止");
                 SetP3Progress(0);
                 grpLog.Text = "实时日志";
-                trayIcon.Text = "SubsCheck: 未运行";
+                trayIcon.Text = "SubSieve: 未运行";
                 // 停止 subs-check.exe 程序
                 StopSubsCheckProcess();
                 // 结束 Sub-Store
@@ -1329,7 +1314,7 @@ namespace subs_check.win.gui
                                         Log("[尝试3/4] 使用系统代理 + 代理下载链接");
                                         using (HttpClient proxyClient = new HttpClient())
                                         {
-                                            proxyClient.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) cmliu/SubsCheck-Win-GUI");
+                                            proxyClient.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) SubSieve/1.0.0");
                                             proxyClient.Timeout = TimeSpan.FromSeconds(30);
 
                                             downloadSuccess = await DownloadFileAsync(proxyClient, 代理下载链接, zipFilePath);
@@ -1349,7 +1334,7 @@ namespace subs_check.win.gui
                                             Log("[尝试4/4] 使用系统代理 + 原生下载链接");
                                             using (HttpClient proxyClient = new HttpClient())
                                             {
-                                                proxyClient.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) cmliu/SubsCheck-Win-GUI");
+                                                proxyClient.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) SubSieve/1.0.0");
                                                 proxyClient.Timeout = TimeSpan.FromSeconds(30);
 
                                                 downloadSuccess = await DownloadFileAsync(proxyClient, 原生下载链接, zipFilePath);
@@ -1518,7 +1503,7 @@ namespace subs_check.win.gui
             // 使用自定义 handler 创建 HttpClient
             using (HttpClient client = new HttpClient(handler))
             {
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) cmliu/SubsCheck-Win-GUI");
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) SubSieve/1.0.0");
                 client.Timeout = TimeSpan.FromSeconds(30); // 增加超时时间以适应下载需求
 
                 if (是否输出log) Log("正在获取最新版本 subs-check.exe 内核下载地址...");
@@ -1859,7 +1844,7 @@ namespace subs_check.win.gui
                             grpLog.Text = "实时日志 " + nodeInfo;
 
                             // 确保通知图标文本不超过63个字符
-                            string notifyText = "SubsCheck: " + nodeInfo;
+                            string notifyText = "SubSieve: " + nodeInfo;
                             if (notifyText.Length > 63)
                             {
                                 notifyText = notifyText.Substring(0, 60) + "...";
@@ -2066,18 +2051,25 @@ namespace subs_check.win.gui
 
         private void button3_Click(object sender, EventArgs e)
         {
-            string 本地IP = GetLocalLANIP();
             try
             {
-                // 构造URL
-                string url = cboOutputFormat.Text == "Clash" ? $"http://{本地IP}:{numSubStorePort.Value}/api/file/mihomo" : $"http://{本地IP}:{numSubStorePort.Value}/download/sub";
+                // 订阅地址必须匹配客户端所能解析的格式（与原项目 SubsCheck-Win-GUI 一致）：
+                // - v2rayN / Clash Meta 等：只认节点分享链接（V2Ray/base64/URI），
+                //   必须用 Sub-Store 产出的 base64.txt（WebUI 静态路由 /base64.txt）。
+                //   all.yaml 是 Clash YAML，v2rayN 会“获取成功但导入失败”。
+                // - Clash 客户端：用 mihomo.yaml（带分流规则的完整配置）。
+                // 两种格式都走 WebUI 端口（默认 8199）的静态路由，稳定且不依赖 Sub-Store 对外端口。
+                bool isClash = cboOutputFormat.Text == "Clash";
+                // 外部访问用局域网 IP，本机访问用 127.0.0.1
+                string host = chkEnableApiKey.Checked ? GetLocalLANIP() : "127.0.0.1";
+                string file = isClash ? "mihomo.yaml" : "base64.txt";
+                string url = $"http://{host}:{numWebUiPort.Value}/{file}";
 
                 // 将URL复制到剪贴板
                 Clipboard.SetText(url);
                 btnCopySubscription.Text = "复制成功";
                 tmrCopyReset.Enabled = true;
-                // 可选：显示提示消息
-                //MessageBox.Show($"URL已复制到剪贴板：\n{url}", "复制成功", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                Log($"订阅地址已复制：{url}（{(isClash ? "Clash mihomo.yaml" : "V2Ray base64.txt")}，兼容 v2rayN）");
             }
             catch (Exception ex)
             {
@@ -2289,7 +2281,7 @@ namespace subs_check.win.gui
             // 遍历随机排序后的代理列表
             foreach (string proxyItem in proxyItems)
             {
-                string checkUrl = $"https://{proxyItem}/https://raw.githubusercontent.com/cmliu/SubsCheck-Win-GUI/master/packages.config";
+                string checkUrl = $"https://{proxyItem}/https://raw.githubusercontent.com/LatteGuy80/SubSieve/main/README.md";
                 Log($"正在测试 GitHub 代理: {proxyItem}");
                 rtbLog.Refresh();
 
@@ -2299,7 +2291,7 @@ namespace subs_check.win.gui
                     {
                         client.Timeout = TimeSpan.FromSeconds(5); // 设置5秒超时
                                                                   // 添加User-Agent头，避免被拒绝访问
-                        client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) cmliu/SubsCheck-Win-GUI");
+                        client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) SubSieve/1.0.0");
 
                         // 使用异步方式
                         HttpResponseMessage response = await client.GetAsync(checkUrl);
@@ -2722,7 +2714,7 @@ namespace subs_check.win.gui
                     using (HttpClientHandler handler = new HttpClientHandler { UseProxy = false, Proxy = null })
                     using (HttpClient client = new HttpClient(handler))
                     {
-                        client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) cmliu/SubsCheck-Win-GUI");
+                        client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) SubSieve/1.0.0");
                         client.Timeout = TimeSpan.FromSeconds(15); // 设置15秒超时
 
                         // 先获取文件大小
@@ -2824,7 +2816,7 @@ namespace subs_check.win.gui
                 // 使用系统默认浏览器打开URL
                 System.Diagnostics.Process.Start(url);
 
-                Log($"正在浏览器中打开 Subs-Check 配置管理: {url}");
+                Log($"正在浏览器中打开内核配置管理: {url}");
             }
             catch (Exception ex)
             {
@@ -2953,7 +2945,7 @@ namespace subs_check.win.gui
                 }
                 
                 // 确保通知图标文本不超过63个字符
-                string notifyText = "SubsCheck: " + nodeInfo;
+                string notifyText = "SubSieve: " + nodeInfo;
                 if (notifyText.Length > 63)
                 {
                     notifyText = notifyText.Substring(0, 60) + "...";
@@ -2966,7 +2958,7 @@ namespace subs_check.win.gui
                 btnCheckPause.Text = "立即检查";
                 SetP3Progress(100);
                 nodeInfo = $"等待{nextCheckTime}";
-                trayIcon.Text = "SubsCheck: 已就绪\n" + nextCheckTime; ;
+                trayIcon.Text = "SubSieve: 已就绪\n" + nextCheckTime; ;
                 txtSubscriptionUrls.Enabled = true;
             }
             else if (状态类型 == "error")
@@ -3344,7 +3336,7 @@ namespace subs_check.win.gui
 
             shortcut.WorkingDirectory = Path.GetDirectoryName(targetPath);
             shortcut.WindowStyle = 7; // 最小化启动: 7, 正常启动: 1, 最大化启动: 3
-            shortcut.Description = "SubsCheck Win GUI自启动快捷方式";
+            shortcut.Description = "SubSieve 自启动快捷方式";
             shortcut.IconLocation = targetPath + ",0"; // 使用应用程序自身的图标
 
             // 保存快捷方式

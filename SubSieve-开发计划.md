@@ -531,3 +531,32 @@ SubscriptionSource {
 **实测结果**：13 个订阅（含本地 8199 自引用）→ 原始 3731 → 去重 1843 → 存活 383 → 测速通过 **32**（19 个 ≥1MB/s，5 个 ≥2MB/s，最快 **3.1MB/s**，DE 2.1MB/s、CA 2.2MB/s、US 1.9MB/s），总耗时约 8 分钟，流量 0.617GB；产出 `all.yaml`/`mihomo.yaml`/`base64.txt` 全部带速度标签。GUI 实测：关闭确认框正常、最小化到托盘后进程存活且窗口隐藏、再次启动自动恢复窗口、选择退出后进程与内核均完全结束。
 
 **环境注意**：内核 exe 曾因 GUI 更新尝试被删除（仅剩 3.3MB 不完整 zip），已重新经镜像下载 61MB 官方包并校验 SHA-256（`9d69d919…`）通过后解压恢复 `subs-check.exe`。
+
+---
+
+### 程序图标更换（2026-12-17）
+
+用户提供新的 S 形 logo（SVG + PNG 位图，透明底黑色造型），替换原「CM」图标：
+
+- 以 PNG 位图源（172×174 RGBA，SVG 为同款矢量）用 LANCZOS 高质量缩放生成多尺寸 ICO：16/24/32/48/64/128/256，写入 `favicon.ico`（34.5KB）与 `going.ico`。
+- `Form1.resx` 中 `$this.Icon`（窗体标题栏）与托盘图标数据替换为新 ICO 的 base64；同时修正历史键名错配：Designer 读取 `trayIcon.Icon`，但 resx 原键为 `notifyIcon1.Icon`，导致托盘一直回退到 `SystemIcons.Application`——现统一为 `trayIcon.Icon`，托盘正确显示新 S 标。
+- 实测验证：窗口标题栏显示新 S 标、系统托盘出现新图标；Debug/Release 构建 0 错误 0 警告，`dotnet test` 41/41 通过。
+- 原图标与 resx 备份在 `.workbuddy/backup/20261217-icon/`。
+
+---
+
+### 参数默认值优化 + 界面提示（2026-12-17 晚）
+
+针对用户环境（Windows + 联通千兆光纤 + v2rayN 本地订阅配套）优化默认值，并为所有参数加悬浮说明：
+
+**默认值调整**（`Form1.Designer.cs` + Debug `config/config.yaml`）：
+- 并发线程数 32→64（测活只发小请求，千兆带宽可高并发快速筛节点）
+- 超时时间 5000→4000ms（免费节点质量参差，4秒够握手又不拖慢整体）
+- 测速下限 1024→512KB/s（约4Mbps够看1080p，降低门槛多留可用节点）
+- 测速并发固定为 8（`SaveConfig` 不再用 `min(8,concurrent)`，与测活并发彻底解耦）
+- 订阅格式默认「通用订阅」（base64，v2rayN 兼容最好）
+- Sub-Store 默认关闭（v2rayN 直读本地订阅用不到，省资源且退出更干净）
+
+**界面提示**：新建 `Form1.ParameterHints.cs`，集中维护全部参数提示，统一"是什么 / 推荐值 / 为什么"三段式；控件与标签均可悬停查看；`AutoPopDelay` 调到 12 秒便于读多行。涵盖基本/节点测速/订阅源/高级/存储各页参数。
+
+**验证**：Debug/Release 构建 0 错误 0 警告；单测 41/41 通过；GUI 实测基本参数页显示 64/120/4000/512，Tooltip 三行内容正常弹出。

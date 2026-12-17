@@ -7,8 +7,8 @@ namespace subs_check.win.gui
     static class Program
     {
         // 定义一个全局唯一的标识符，使用项目名称作为互斥体的名称
-        private static string appMutexName = "cmliu/SubsCheck-Win-GUI";
-        private static string showWindowEventName = "cmliu/SubsCheck-Win-GUI-Show";
+        private static string appMutexName = "SubSieve/SingleInstance";
+        private static string showWindowEventName = "SubSieve/ShowWindow";
         private static Mutex mutex;
 
         /// <summary>

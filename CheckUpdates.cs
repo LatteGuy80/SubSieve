@@ -107,7 +107,7 @@ namespace subs_check.win.gui
             {
                 try
                 {
-                    client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) cmliu/SubsCheck-Win-GUI");
+                    client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) SubSieve/1.0.0");
                     client.Timeout = TimeSpan.FromSeconds(30); // 增加超时时间以适应下载需求
 
                     string url = "https://api.github.com/repos/beck-8/subs-check/releases/latest";
@@ -249,7 +249,7 @@ namespace subs_check.win.gui
             // 遍历随机排序后的代理列表
             foreach (string proxyItem in proxyItems)
             {
-                string checkUrl = $"https://{proxyItem}/https://raw.githubusercontent.com/cmliu/SubsCheck-Win-GUI/master/packages.config";
+                string checkUrl = $"https://{proxyItem}/https://raw.githubusercontent.com/LatteGuy80/SubSieve/main/README.md";
 
                 try
                 {
@@ -257,7 +257,7 @@ namespace subs_check.win.gui
                     {
                         client.Timeout = TimeSpan.FromSeconds(5); // 设置5秒超时
                                                                   // 添加User-Agent头，避免被拒绝访问
-                        client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) cmliu/SubsCheck-Win-GUI");
+                        client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) SubSieve/1.0.0");
 
                         // 使用异步方式
                         HttpResponseMessage response = await client.GetAsync(checkUrl);
@@ -290,9 +290,9 @@ namespace subs_check.win.gui
         private void button1_Click(object sender, EventArgs e)
         {
             //下载链接
-            string downloadURL = $"{githubProxyURL}https://github.com/cmliu/SubsCheck-Win-GUI/releases/download/{最新GUI版本号}/SubsCheck_Win_GUI.zip";
+            string downloadURL = $"{githubProxyURL}https://github.com/LatteGuy80/SubSieve/releases/download/{最新GUI版本号}/SubSieve.exe";
             //目标文件
-            string downloadEXE = "subs-check.win.gui.exe";
+            string downloadEXE = "SubSieve.exe";
 
             try
             {

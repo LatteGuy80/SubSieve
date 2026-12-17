@@ -8,8 +8,11 @@
     <SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
+    <!-- RootNamespace 保持 subs_check.win.gui：窗体的 .resx 与 Resources.Designer.cs
+         的 ResourceManager 查找串都依赖它，改动会导致运行时找不到嵌入资源。
+         对外可见的程序名由 AssemblyName 决定，与此处无关。 -->
     <RootNamespace>subs_check.win.gui</RootNamespace>
-    <AssemblyName>subs-check.win.gui</AssemblyName>
+    <AssemblyName>SubSieve</AssemblyName>
     <ApplicationIcon>favicon.ico</ApplicationIcon>
     <StartupObject>subs_check.win.gui.Program</StartupObject>
 

@@ -81,7 +81,7 @@
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(354, 44);
             this.label1.TabIndex = 1;
-            this.label1.Text = "SubsCheck-Win-GUI";
+            this.label1.Text = "SubSieve";
             // 
             // label2
             // 
@@ -118,7 +118,7 @@
             this.linkLabel1.Size = new System.Drawing.Size(257, 12);
             this.linkLabel1.TabIndex = 6;
             this.linkLabel1.TabStop = true;
-            this.linkLabel1.Text = "https://github.com/cmliu/SubsCheck-Win-GUI";
+            this.linkLabel1.Text = "https://github.com/LatteGuy80/SubSieve";
             this.linkLabel1.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel1_LinkClicked);
             // 
             // label6
@@ -157,7 +157,7 @@
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(317, 12);
             this.label8.TabIndex = 10;
-            this.label8.Text = "基于.NET Framework 4.7.2 开发  开源协议：MIT License";
+            this.label8.Text = "基于 .NET 10 开发  开源协议：MIT License";
             // 
             // groupBox1
             // 
@@ -374,7 +374,7 @@
             this.ShowIcon = false;
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "关于 SubsCheck Win GUI";
+            this.Text = "关于 SubSieve";
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
             this.groupBox2.ResumeLayout(false);

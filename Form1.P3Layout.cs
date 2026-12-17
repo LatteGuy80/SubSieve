@@ -716,7 +716,10 @@ namespace subs_check.win.gui
 
             chkSubStoreEnable = new CheckBox
             {
-                Text = "启用 Sub-Store", Location = new Point(14, 40), AutoSize = true, Font = P3Theme.UiFont
+                // 默认启用：与原项目 SubsCheck-Win-GUI 行为一致。
+                // Sub-Store 负责生成 base64.txt（V2Ray 通用订阅），v2rayN 依赖它；
+                // 关闭 Sub-Store 时只有 all.yaml（Clash YAML），v2rayN 无法导入。
+                Text = "启用 Sub-Store", Checked = true, Location = new Point(14, 40), AutoSize = true, Font = P3Theme.UiFont
             };
             p3SubStoreCard.Controls.Add(chkSubStoreEnable);
 

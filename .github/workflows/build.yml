@@ -25,16 +25,18 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore subs-check.win.gui.csproj
+        # csproj 的 RuntimeIdentifier/SelfContained 仅在 Release 下生效，
+        # restore 需带 win-x64 才能生成对应 RID 资产，供后续 --no-restore 的 publish 使用。
+        run: dotnet restore SubSieve.csproj -r win-x64
 
       - name: Build (Release)
-        run: dotnet build subs-check.win.gui.csproj -c Release --no-restore
+        run: dotnet build SubSieve.csproj -c Release --no-restore
 
       - name: Unit tests
         run: dotnet test tests/SubSieve.Tests/SubSieve.Tests.csproj -c Release --nologo
 
       - name: Publish (single-file, self-contained)
-        run: dotnet publish subs-check.win.gui.csproj -c Release --no-restore -o out/publish
+        run: dotnet publish SubSieve.csproj -c Release --no-restore -o out/publish
 
       - name: Generate checksums.txt
         shell: pwsh
@@ -43,10 +45,10 @@ jobs:
       - name: Verify artifact
         shell: pwsh
         run: |
-          $exe = Get-Item "out/publish/subs-check.win.gui.exe"
+          $exe = Get-Item "out/publish/SubSieve.exe"
           if ($exe.Length -lt 1MB) { throw "Artifact too small: $($exe.Length) bytes" }
           $sum = Get-Content "out/publish/checksums.txt" -Raw
-          if ($sum -notmatch "subs-check\.win\.gui\.exe") { throw "checksums.txt missing exe entry" }
+          if ($sum -notmatch "SubSieve\.exe") { throw "checksums.txt missing exe entry" }
           Write-Host "Artifact OK: $($exe.Length) bytes"
 
       - name: Upload artifact
@@ -54,7 +56,7 @@ jobs:
         with:
           name: SubSieve-win-x64
           path: |
-            out/publish/subs-check.win.gui.exe
+            out/publish/SubSieve.exe
             out/publish/checksums.txt
           if-no-files-found: error
 
@@ -66,17 +68,17 @@ jobs:
           body: |
             ## SubSieve ${{ github.ref_name }}
 
-            WinForms 单文件自包含版 subs-check GUI（x64，无需另装 .NET 运行时）。
+            SubSieve —— subs-check 内核的图形界面，单文件自包含版（x64，无需另装 .NET 运行时）。
 
             | 文件 | 说明 |
             |---|---|
-            | `subs-check.win.gui.exe` | 主程序 |
+            | `SubSieve.exe` | 主程序 |
             | `checksums.txt` | SHA-256 校验清单（goreleaser 格式） |
 
-            校验方法（PowerShell）：`Get-FileHash subs-check.win.gui.exe -Algorithm SHA256`，
+            校验方法（PowerShell）：`Get-FileHash SubSieve.exe -Algorithm SHA256`，
             结果与 `checksums.txt` 比对一致即可。
           files: |
-            out/publish/subs-check.win.gui.exe
+            out/publish/SubSieve.exe
             out/publish/checksums.txt
           draft: false
           generate_release_notes: true

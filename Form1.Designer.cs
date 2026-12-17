@@ -122,7 +122,7 @@
             // 
             this.trayIcon.BalloonTipTitle = "Subs-Check";
             this.trayIcon.Icon = ((System.Drawing.Icon)(resources.GetObject("trayIcon.Icon")));
-            this.trayIcon.Text = "Subs-Check：未运行";
+            this.trayIcon.Text = "SubSieve：未运行";
             this.trayIcon.Visible = true;
             this.trayIcon.MouseClick += new System.Windows.Forms.MouseEventHandler(this.notifyIcon1_MouseClick);
             // 
@@ -276,7 +276,7 @@
             this.numMinSpeedKb.Size = new System.Drawing.Size(58, 21);
             this.numMinSpeedKb.TabIndex = 13;
             this.numMinSpeedKb.Value = new decimal(new int[] {
-            1024,
+            512,
             0,
             0,
             0});
@@ -299,7 +299,7 @@
             this.numTimeoutMs.Size = new System.Drawing.Size(58, 21);
             this.numTimeoutMs.TabIndex = 12;
             this.numTimeoutMs.Value = new decimal(new int[] {
-            5000,
+            4000,
             0,
             0,
             0});
@@ -345,7 +345,7 @@
             this.numConcurrency.Size = new System.Drawing.Size(58, 21);
             this.numConcurrency.TabIndex = 10;
             this.numConcurrency.Value = new decimal(new int[] {
-            32,
+            64,
             0,
             0,
             0});
@@ -543,7 +543,7 @@
             this.lnkMoreYaml.Size = new System.Drawing.Size(137, 12);
             this.lnkMoreYaml.TabIndex = 21;
             this.lnkMoreYaml.TabStop = true;
-            this.lnkMoreYaml.Text = "关于 SubsCheck Win GUI";
+            this.lnkMoreYaml.Text = "关于 SubSieve";
             this.lnkMoreYaml.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel1_LinkClicked);
             // 
             // btnUpdateKernel
@@ -1443,7 +1443,7 @@
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.Name = "Form1";
-            this.Text = "SubsCheck Win GUI";
+            this.Text = "SubSieve";
             this.grpBasic.ResumeLayout(false);
             this.grpBasic.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numMinSpeedKb)).EndInit();
