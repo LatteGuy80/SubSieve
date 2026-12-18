@@ -823,7 +823,10 @@ namespace subs_check.win.gui
             p3Status = new StatusStrip
             {
                 Dock = DockStyle.Fill,
-                SizingGrip = false,
+                // 状态栏铺满窗口底部会遮挡窗体自带的右下 resize 角。
+                // 开启 SizingGrip：状态栏在右下角绘制斜纹拖拽角标，
+                // 并把该区域的命中测试转成 HTBOTTOMRIGHT，从而可拖动整个窗口改变大小。
+                SizingGrip = true,
                 Font = P3Theme.UiFont,
                 BackColor = SystemColors.Control,
                 Margin = Padding.Empty
