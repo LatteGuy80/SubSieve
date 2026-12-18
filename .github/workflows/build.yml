@@ -68,17 +68,9 @@ jobs:
           body: |
             ## SubSieve ${{ github.ref_name }}
 
-            SubSieve —— subs-check 内核的图形界面，单文件自包含版（x64，无需另装 .NET 运行时）。
+            subs-check 内核的 Windows 图形界面。
 
-            | 文件 | 说明 |
-            |---|---|
-            | `SubSieve.exe` | 主程序 |
-            | `checksums.txt` | SHA-256 校验清单（goreleaser 格式） |
-
-            校验方法（PowerShell）：`Get-FileHash SubSieve.exe -Algorithm SHA256`，
-            结果与 `checksums.txt` 比对一致即可。
-          files: |
-            out/publish/SubSieve.exe
-            out/publish/checksums.txt
+            请下载完整包 `SubSieve-win-x64-full.zip`：GUI + 内核 + 默认配置 + Sub-Store 运行资源，解压即用，无需另装 .NET 运行时。
           draft: false
           generate_release_notes: true
+          # 仅发布完整包（由维护者本地打包后上传）；CI 不再附带单独 exe 与 checksums.txt。
