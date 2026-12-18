@@ -22,13 +22,16 @@ Windows 上一款给 [subs-check](https://github.com/beck-8/subs-check) 内核�
 
 ### 2.1 下载与运行
 
-Release 页面提供完整包，下载后解压即可使用：
+Release 页面提供两种包，按需要选一个：
 
 | 包名 | 内容 | 适合 |
 |---|---|---|
-| **`SubSieve-win-x64-full.zip`** | GUI + 内核 + 默认配置 + Sub-Store 运行资源，**解压即用** | 所有用户 |
+| **`SubSieve-win-x64-full.zip`（推荐）** | GUI + 内核 + 默认配置 + Sub-Store 运行资源，**解压即用** | 想直接开跑、不想等下载内核 |
+| `SubSieve.exe` | 仅 GUI 单文件（自包含，无需装 .NET） | 已有内核 / 程序内自更新使用 |
 
-**完整包**：下载后解压，双击 `SubSieve.exe` 即可，内核、配置、订阅源都已内置好，无需另装 .NET 运行时，也无需等待下载内核。
+**完整包（推荐）**：下载后解压，双击 `SubSieve.exe` 即可，内核、配置、订阅源都已内置好，无需另装 .NET 运行时，也无需等待下载内核。
+
+**单文件版**：下载 `SubSieve.exe`，它不需要另外安装 .NET 运行时；程序内「检查更新 → 立即更新」也会用到这个资产。校验方法见 [第 6 节](#6-校验下载文件)。
 
 2. 双击 `SubSieve.exe` 启动。
 
@@ -172,19 +175,20 @@ dotnet publish SubSieve.csproj -c Release -o out/publish
 pwsh scripts/generate-checksums.ps1 -PublishDir out/publish -OutFile out/publish/checksums.txt
 ```
 
-CI 已配置在 `.github/workflows/build.yml`：push/PR 自动构建并上传产物；打 `v*` tag 会自动创建 Release，维护者再上传本地打包的完整包 `SubSieve-win-x64-full.zip`（Release 仅发布这一个资产）。
+CI 已配置在 `.github/workflows/build.yml`：push/PR 自动构建并上传产物；打 `v*` tag 会自动创建 Release 并附带单文件 `SubSieve.exe`，维护者再上传本地打包的完整包 `SubSieve-win-x64-full.zip`（共两个资产：`SubSieve.exe` + 完整包）。
 
 ---
 
 ## 6. 校验下载文件
 
-GitHub 会在 Release 资产旁展示每个文件的 SHA-256 digest。下载 `SubSieve-win-x64-full.zip` 后，在 PowerShell 中校验：
+GitHub 会在 Release 资产旁展示每个文件的 SHA-256 digest。在 PowerShell 中校验下载的文件：
 
 ```powershell
 Get-FileHash .\SubSieve-win-x64-full.zip -Algorithm SHA256
+Get-FileHash .\SubSieve.exe -Algorithm SHA256
 ```
 
-把输出的哈希值与资产页展示的 digest 比对，一致即文件完整。
+把输出的哈希值与资产页展示的对应 digest 比对，一致即文件完整。
 
 另外，GUI 下载内核时会用内核仓库的 `checksums.txt` 自动校验：不匹配就拒绝解压并提示。
 

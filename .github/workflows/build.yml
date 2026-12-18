@@ -71,6 +71,9 @@ jobs:
             subs-check 内核的 Windows 图形界面。
 
             请下载完整包 `SubSieve-win-x64-full.zip`：GUI + 内核 + 默认配置 + Sub-Store 运行资源，解压即用，无需另装 .NET 运行时。
+
+            `SubSieve.exe` 为单文件自包含主程序，供程序内"检查更新 → 立即更新"使用，也可供已有内核的用户单独下载。
+          files: out/publish/SubSieve.exe
           draft: false
           generate_release_notes: true
-          # 仅发布完整包（由维护者本地打包后上传）；CI 不再附带单独 exe 与 checksums.txt。
+          # 只附带单独 exe（自更新需要）；checksums.txt 不发布；完整包由维护者本地打包后上传。
