@@ -9,55 +9,8 @@ namespace subs_check.win.gui
 
         private void InitLogView()
         {
+            // 搜索栏（搜索/级别过滤/清空/导出）已按要求移除，日志区仅保留实时显示
             logView = new LogViewService(rtbLog);
-            if (p3LogSearch != null) p3LogSearch.TextChanged += LogFilterChanged;
-            if (p3LogLevelFilter != null) p3LogLevelFilter.SelectedIndexChanged += LogFilterChanged;
-            if (p3LogClear != null) p3LogClear.Click += LogClear_Click;
-            if (p3LogExport != null) p3LogExport.Click += LogExport_Click;
-        }
-
-        private void LogFilterChanged(object sender, EventArgs e)
-        {
-            if (logView == null || p3LogSearch == null || p3LogLevelFilter == null) return;
-            logView.SetFilter(p3LogSearch.Text, CurrentLogLevelFilter());
-        }
-
-        private P3LogLevel? CurrentLogLevelFilter()
-        {
-            if (p3LogLevelFilter == null) return null;
-            switch (p3LogLevelFilter.SelectedIndex)
-            {
-                case 1: return P3LogLevel.Info;
-                case 2: return P3LogLevel.Warning;
-                case 3: return P3LogLevel.Error;
-                default: return null;
-            }
-        }
-
-        private void LogClear_Click(object sender, EventArgs e)
-        {
-            logView?.Clear();
-        }
-
-        private void LogExport_Click(object sender, EventArgs e)
-        {
-            if (logView == null) return;
-            using (SaveFileDialog dialog = new SaveFileDialog())
-            {
-                dialog.Filter = "日志文件 (*.txt)|*.txt|所有文件 (*.*)|*.*";
-                dialog.FileName = "subsieve-log-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".txt";
-                if (dialog.ShowDialog(this) == DialogResult.OK)
-                {
-                    try
-                    {
-                        logView.Export(dialog.FileName);
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show("导出日志失败：" + ex.Message, "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                }
-            }
         }
 
         private static P3LogLevel DetectLogLevel(string text)

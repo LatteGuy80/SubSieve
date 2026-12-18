@@ -13,7 +13,7 @@ Windows 上一款给 [subs-check](https://github.com/beck-8/subs-check) 内核�
 - **配置测速与过滤**：并发数、测速地址、节点协议白名单、流媒体平台、节点名正则过滤、历史保留天数。
 - **多种保存方式**：本地、Gist、R2(Worker)、WebDAV、S3/MinIO。
 - **通知与联动**：Apprise 多渠道通知（TG/钉钉等 100+）、Sub-Store 订阅同步启停与定时配置。
-- **实时日志与状态**：日志分级着色、搜索、过滤、导出；底部状态栏显示进度、下次检查、节点数与内核版本。
+- **实时日志与状态**：日志分级着色、可拖拽分隔条调整日志区高度；底部状态栏显示进度、下次检查、节点数与真实内核版本。
 - **自动更新**：GUI 自身的语义化版本比较更新检查。
 
 ---
@@ -22,8 +22,16 @@ Windows 上一款给 [subs-check](https://github.com/beck-8/subs-check) 内核�
 
 ### 2.1 下载与运行
 
-1. 到本仓库 [Releases](../../releases) 页面下载 `SubSieve.exe`。
-   - 这是**单文件自包含**程序，不需要另外安装 .NET 运行时。
+Release 页面提供两种包，按需要选一个：
+
+| 包名 | 内容 | 适合 |
+|---|---|---|
+| **`SubSieve-win-x64-full.zip`（推荐）** | GUI + 内核 + 默认配置 + Sub-Store 运行资源，**解压即用** | 想直接开跑、不想等下载内核 |
+| `SubSieve.exe` | 仅 GUI 单文件（自包含，无需装 .NET） | 已有内核 / 想自己更新内核 |
+
+**完整包（推荐）**：下载后解压，双击 `SubSieve.exe` 即可，内核、配置、订阅源都已内置好。校验用同页 `checksums.txt`。
+
+**单文件版**：下载 `SubSieve.exe`，它不需要另外安装 .NET 运行时。
 - 校验（可选但推荐）：下载同页的 `checksums.txt`，在 PowerShell 里执行：
 
    ```powershell

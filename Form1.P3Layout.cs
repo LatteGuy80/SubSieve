@@ -7,6 +7,7 @@ namespace subs_check.win.gui
     public partial class Form1
     {
         private TableLayoutPanel p3Root;
+        private SplitContainer p3Split;
         private Panel p3Header;
         private Label p3HeaderStatus;
         private TabControl p3Tabs;
@@ -43,11 +44,6 @@ namespace subs_check.win.gui
         private TextBox txtSubStoreProduceCron;
         private TextBox txtSubStorePushService;
         private Panel p3LogHost;
-        private Panel p3LogToolbar;
-        private TextBox p3LogSearch;
-        private ComboBox p3LogLevelFilter;
-        private Button p3LogClear;
-        private Button p3LogExport;
         private StatusStrip p3Status;
         private ToolStripStatusLabel p3StatusText;
         private ToolStripProgressBar p3Progress;
@@ -65,8 +61,12 @@ namespace subs_check.win.gui
         {
             SuspendLayout();
 
+            // 允许用户自由拖拽边框调整窗口大小（设计器里 AutoSize=true 会锁死尺寸，这里覆盖）
             AutoSize = false;
+            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            FormBorderStyle = FormBorderStyle.Sizable;
             MaximizeBox = true;
+            MinimizeBox = true;
             MinimumSize = new Size(900, 620);
             ClientSize = new Size(980, 680);
             StartPosition = FormStartPosition.CenterScreen;
@@ -80,7 +80,7 @@ namespace subs_check.win.gui
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 4,
+                RowCount = 3,
                 BackColor = SystemColors.Control,
                 Margin = Padding.Empty,
                 Padding = Padding.Empty
@@ -88,18 +88,17 @@ namespace subs_check.win.gui
             p3Root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             p3Root.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
             p3Root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            p3Root.RowStyles.Add(new RowStyle(SizeType.Absolute, 180F));
             p3Root.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
 
             BuildHeader();
             BuildTabs();
             BuildLogHost();
             BuildStatusStrip();
+            BuildSplitHost();
 
             p3Root.Controls.Add(p3Header, 0, 0);
-            p3Root.Controls.Add(p3Tabs, 0, 1);
-            p3Root.Controls.Add(p3LogHost, 0, 2);
-            p3Root.Controls.Add(p3Status, 0, 3);
+            p3Root.Controls.Add(p3Split, 0, 1);
+            p3Root.Controls.Add(p3Status, 0, 2);
             Controls.Add(p3Root);
 
             ApplyFontRecursively(this);
@@ -131,6 +130,12 @@ namespace subs_check.win.gui
             PlaceHeaderButton(btnOpenWebUi, 204, "WebUI");
             PlaceHeaderButton(btnCopySubscription, 300, "复制订阅");
             btnCopySubscription.Text = "复制订阅";
+
+            // 帮助按钮：打开 about 窗口（软件简介/版本/项目地址/开发者/内核信息/协议/免责声明）
+            Button btnHelp = new Button { Name = "btnHelp", Text = "帮助" };
+            PlaceHeaderButton(btnHelp, 396, "帮助"); // 内部已设置 Parent 并加入 p3Header
+            // linkLabel1_LinkClicked 是 LinkLabel 事件处理器，这里用 lambda 适配 Button 的 EventHandler
+            btnHelp.Click += (s, e) => linkLabel1_LinkClicked(s, null);
 
             p3HeaderStatus = new Label
             {
@@ -770,42 +775,47 @@ namespace subs_check.win.gui
             rtbLog.ReadOnly = true;
             if (lnkMoreYaml != null) lnkMoreYaml.Visible = false;
 
-            p3LogToolbar = new Panel
-            {
-                Dock = DockStyle.Top,
-                Height = 42,
-                BackColor = SystemColors.Control
-            };
-            Label searchLabel = new Label
-            {
-                Text = "搜索",
-                Location = new Point(10, 12),
-                AutoSize = true,
-                Font = P3Theme.UiFont,
-                ForeColor = SystemColors.GrayText
-            };
-            p3LogSearch = new TextBox { Location = new Point(46, 7), Size = new Size(180, 28), Font = P3Theme.UiFont };
-            p3LogLevelFilter = new ComboBox
-            {
-                Location = new Point(236, 7),
-                Size = new Size(96, 28),
-                DropDownStyle = ComboBoxStyle.DropDownList,
-                Font = P3Theme.UiFont
-            };
-            p3LogLevelFilter.Items.AddRange(new object[] { "全部", "信息", "警告", "错误" });
-            p3LogLevelFilter.SelectedIndex = 0;
-            p3LogClear = new Button { Location = new Point(342, 7), Size = new Size(72, 28), Text = "清空", FlatStyle = FlatStyle.Flat, Font = P3Theme.UiFont };
-            p3LogClear.FlatAppearance.BorderColor = SystemColors.ControlLight;
-            p3LogExport = new Button { Location = new Point(422, 7), Size = new Size(72, 28), Text = "导出", FlatStyle = FlatStyle.Flat, Font = P3Theme.UiFont };
-            p3LogExport.FlatAppearance.BorderColor = SystemColors.ControlLight;
-            p3LogToolbar.Controls.Add(searchLabel);
-            p3LogToolbar.Controls.Add(p3LogSearch);
-            p3LogToolbar.Controls.Add(p3LogLevelFilter);
-            p3LogToolbar.Controls.Add(p3LogClear);
-            p3LogToolbar.Controls.Add(p3LogExport);
-
+            // 搜索栏（搜索/级别过滤/清空/导出）已按要求移除，日志区直接填满 p3LogHost
             p3LogHost.Controls.Add(grpLog);
-            p3LogHost.Controls.Add(p3LogToolbar);
+        }
+
+        /// <summary>
+        /// 上半区（页签）与下半区（实时日志）之间放一个可拖拽的水平分隔条，
+        /// 用户可上下拖动调整日志窗口高度；比例变化时按百分比保持。
+        /// </summary>
+        private void BuildSplitHost()
+        {
+            p3Split = new SplitContainer
+            {
+                Dock = DockStyle.Fill,
+                Orientation = Orientation.Horizontal,
+                SplitterWidth = 8,
+                BackColor = SystemColors.Control,
+                Margin = Padding.Empty,
+                Panel1MinSize = 200,
+                Panel2MinSize = 80
+            };
+            p3Tabs.Dock = DockStyle.Fill;
+            p3LogHost.Dock = DockStyle.Fill;
+            p3Split.Panel1.Controls.Add(p3Tabs);
+            p3Split.Panel2.Controls.Add(p3LogHost);
+
+            // 初始比例在首次布局完成后设置（此时 Height 才有效），只设置一次
+            p3Split.Layout += P3Split_FirstLayout;
+        }
+
+        private void P3Split_FirstLayout(object sender, LayoutEventArgs e)
+        {
+            if (p3Split == null || p3Split.Height <= 0) return;
+            p3Split.Layout -= P3Split_FirstLayout;
+            // 水平分割：SplitterDistance 的合法上限 = Height - SplitterWidth - Panel2MinSize
+            int max = p3Split.Height - p3Split.SplitterWidth - p3Split.Panel2MinSize;
+            int min = p3Split.Panel1MinSize;
+            if (max < min) max = min;
+            int desired = (int)(p3Split.Height * 0.72);
+            desired = Math.Max(min, Math.Min(desired, max));
+            try { p3Split.SplitterDistance = desired; }
+            catch (InvalidOperationException) { /* 布局尚未稳定，忽略；用户仍可手动拖动 */ }
         }
 
         private void BuildStatusStrip()

@@ -574,10 +574,29 @@ namespace subs_check.win.gui
                     {
                         当前subsCheck版本号 = subscheckversion;
                     }
-                    else if (!string.IsNullOrEmpty(guiSettings.SubscheckVersion))
+                    else if (!string.IsNullOrEmpty(guiSettings.SubscheckVersion) &&
+                             guiSettings.SubscheckVersion != "未知版本")
                     {
                         当前subsCheck版本号 = guiSettings.SubscheckVersion;
                     }
+                    else
+                    {
+                        // 兜底：读取随发布包内置的内核版本标记文件（kernel-version.txt）。
+                        // 打包时写入内核真实版本，用户解压后首次打开即可看到，无需等内核启动。
+                        try
+                        {
+                            string kvPath = Path.Combine(
+                                Path.GetDirectoryName(Application.ExecutablePath), "kernel-version.txt");
+                            if (File.Exists(kvPath))
+                            {
+                                string kv = File.ReadAllText(kvPath).Trim();
+                                if (kv.Length > 0 && kv.Length <= 64) 当前subsCheck版本号 = kv;
+                            }
+                        }
+                        catch { /* 版本标记读取失败不影响主流程 */ }
+                    }
+                    // 读到版本后立即刷新状态栏/右上角显示，避免停留在"未知版本"
+                    UpdateP3Status("idle", string.Empty, "—", "0", "—");
 
                     int? successlimit = 读取config整数(config, "success-limit");
                     if (successlimit.HasValue)
@@ -1780,6 +1799,32 @@ namespace subs_check.win.gui
                     if (IsDisposed || !IsHandleCreated) return;
                     // 过滤ANSI转义序列
                     string cleanText = RemoveAnsiEscapeCodes(e.Data);
+
+                    // 从内核启动日志中解析真实版本（首行形如：... INF 当前版本: 1.6.6-910c90d）
+                    // 配置文件不一定含 subscheck-version 字段，这里以内核自报版本为准并刷新界面。
+                    const string versionMarker = "当前版本:";
+                    int vIndex = cleanText.IndexOf(versionMarker, StringComparison.Ordinal);
+                    if (vIndex >= 0)
+                    {
+                        string parsed = cleanText.Substring(vIndex + versionMarker.Length).Trim();
+                        // 只取版本号主体，去掉后面可能跟随的空格与多余文本
+                        int end = parsed.IndexOfAny(new[] { ' ', '\t', '\r', '\n' });
+                        if (end > 0) parsed = parsed.Substring(0, end);
+                        if (parsed.Length > 0 && parsed.Length <= 64)
+                        {
+                            当前subsCheck版本号 = parsed;
+                            if (p3StatusVersion != null) p3StatusVersion.Text = "内核 " + parsed;
+                            if (p3HeaderStatus != null)
+                            {
+                                // 保留 " · " 之后的状态文本（空闲/检测中/获取失败）
+                                string old = p3HeaderStatus.Text;
+                                string suffix = "空闲";
+                                int dot = old.IndexOf(" · ", StringComparison.Ordinal);
+                                if (dot >= 0 && dot + 3 <= old.Length) suffix = old.Substring(dot + 3);
+                                p3HeaderStatus.Text = "内核版本 " + parsed + " · " + suffix;
+                            }
+                        }
+                    }
 
                     // 检查是否包含"下次检查时间"信息
                     if (cleanText.Contains("下次检查时间:"))

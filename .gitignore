@@ -15,6 +15,9 @@ bin/Debug/net10.0-windows/*.zip
 # WorkBuddy 工程数据（备份/截图等，不随仓库同步）
 .workbuddy/
 
+# 完整发布包（含内核/运行资源，体积大，仅作为 Release 资产上传，不入库）
+*-full.zip
+
 # 本地临时文件
 *.log
 *.bak
