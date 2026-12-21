@@ -84,18 +84,9 @@ namespace subs_check.win.gui
 
             if (SemanticVersion.IsNewer(最新GUI版本号, 当前GUI版本号))
             {
-                // 检查当前目录下是否存在 Upgrade.exe
-                string upgradeExePath = System.IO.Path.Combine(Application.StartupPath, "Upgrade.exe");
-                if (System.IO.File.Exists(upgradeExePath))
-                {
-                    button1.Text = "立即更新";
-                    button1.Enabled = true;
-                }
-                else
-                {
-                    button1.Text = "缺少更新程序";
-                    button1.Enabled = false;
-                }
+                // 自更新已内置于程序本身，不再依赖外部 Upgrade.exe
+                button1.Text = "立即更新";
+                button1.Enabled = true;
             }
             else
             {
@@ -287,62 +278,118 @@ namespace subs_check.win.gui
             this.Close();
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        /// <summary>
+        /// 自更新：下载新 exe 到临时文件，生成 cmd 脚本在程序退出后替换并重启。
+        /// 完全内置，不依赖外部 Upgrade.exe / Upgrade.ini。
+        /// </summary>
+        private async void button1_Click(object sender, EventArgs e)
         {
-            //下载链接
-            string downloadURL = $"{githubProxyURL}https://github.com/LatteGuy80/SubSieve/releases/download/{最新GUI版本号}/SubSieve.exe";
-            //目标文件
-            string downloadEXE = "SubSieve.exe";
-
+            string deleteTarget = null; // 出错时清理的临时文件
             try
             {
-                // 获取应用程序目录
-                string executablePath = System.IO.Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath);
-                // 创建 Upgrade.ini 文件路径
-                string iniFilePath = System.IO.Path.Combine(executablePath, "Upgrade.ini");
-
-                // 准备 INI 文件内容
-                string iniContent =
-                    "[Upgrade]\r\n" +
-                    $"DownloadURL={downloadURL}\r\n" +
-                    $"TargetFile={downloadEXE}\r\n";
-
-                // 写入文件（如果文件已存在会被覆盖）
-                System.IO.File.WriteAllText(iniFilePath, iniContent);
-
                 DialogResult result = MessageBox.Show(
-                    $"发现新版本: {最新GUI版本号}\n\n" +
-                    "· 点击【确定】将下载并安装更新\n" +
-                    "· 更新过程中程序会自动关闭并重启\n" +
-                    "· 更新完成后所有设置将保持不变\n\n" +
-                    "是否立即更新到最新版本？",
+                    $"发现新版本: {最新GUI版本号}（当前 {当前GUI版本号}）\n\n" +
+                    "· 点击【确定】下载并安装更新\n" +
+                    "· 程序会自动关闭，在后台完成替换后重新启动\n" +
+                    "· 配置、订阅源与内核均保持不变\n\n" +
+                    "是否立即更新？",
                     "发现新版本",
                     MessageBoxButtons.OKCancel,
                     MessageBoxIcon.Information);
 
-                if (result == DialogResult.OK)
+                if (result != DialogResult.OK) return;
+
+                string exePath = System.Windows.Forms.Application.ExecutablePath;
+                string exeDir = System.IO.Path.GetDirectoryName(exePath);
+                string exeName = System.IO.Path.GetFileName(exePath); // 通常是 SubSieve.exe
+                string newExe = System.IO.Path.Combine(exeDir, exeName + ".new");
+                string downloadURL = $"{githubProxyURL}https://github.com/LatteGuy80/SubSieve/releases/download/{最新GUI版本号}/SubSieve.exe";
+
+                button1.Enabled = false;
+                button1.Text = "正在下载更新...";
+                deleteTarget = newExe;
+
+                // 下载新 exe（流式写入临时文件）
+                using (var handler = new System.Net.Http.HttpClientHandler { UseProxy = false, Proxy = null })
+                using (var client = new System.Net.Http.HttpClient(handler))
                 {
-                    // 检查目标文件是否存在
-                    string targetFilePath = System.IO.Path.Combine(Application.StartupPath, "Upgrade.exe");
-                    if (System.IO.File.Exists(targetFilePath))
+                    client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win32; x86) AppleWebKit/537.36 (KHTML, like Gecko) SubSieve/1.0.0");
+                    client.Timeout = TimeSpan.FromMinutes(5);
+                    using (var response = await client.GetAsync(downloadURL, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
                     {
-                        // 使用Process.Start异步启动应用程序
-                        System.Diagnostics.Process.Start(targetFilePath);
-                        this.Close();
-                    }
-                    else
-                    {
-                        MessageBox.Show("更新程序 Upgrade.exe 不存在！",
-                            "错误",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Error);
+                        if (!response.IsSuccessStatusCode)
+                            throw new Exception($"下载失败：HTTP {(int)response.StatusCode}");
+                        using (var fs = new System.IO.FileStream(newExe, System.IO.FileMode.Create, System.IO.FileAccess.Write, System.IO.FileShare.None))
+                        using (var httpStream = await response.Content.ReadAsStreamAsync())
+                        {
+                            await httpStream.CopyToAsync(fs);
+                        }
                     }
                 }
+
+                // 校验：文件至少 1MB 且以 MZ 开头（PE 可执行文件）
+                var fi = new System.IO.FileInfo(newExe);
+                if (fi.Length < 1024 * 1024)
+                    throw new Exception($"下载文件异常（仅 {fi.Length / 1024} KB），已取消更新。");
+                using (var fsCheck = new System.IO.FileStream(newExe, System.IO.FileMode.Open, System.IO.FileAccess.Read))
+                {
+                    int b0 = fsCheck.ReadByte(), b1 = fsCheck.ReadByte();
+                    if (b0 != 'M' || b1 != 'Z')
+                        throw new Exception("下载内容不是有效的可执行程序，已取消更新。");
+                }
+
+                // 生成替换脚本：等主程序退出 → 备份 → 替换 → 重启 → 自删。
+                // 用 %~dp0（脚本自身所在目录）而非硬编码路径，脚本内容为纯 ASCII，
+                // 这样即使程序装在中文路径下也不会因 cmd 代码页导致路径乱码。
+                // 等待策略用固定延时 + rename 重试（不依赖 tasklist|find，后者在部分系统 locale 下不可靠）。
+                string scriptPath = System.IO.Path.Combine(exeDir, "_subsieve_upgrade.cmd");
+                string script =
+                    "@echo off\r\n" +
+                    "setlocal EnableDelayedExpansion\r\n" +
+                    "cd /d \"%~dp0\"\r\n" +
+                    "ping -n 4 127.0.0.1 >NUL\r\n" +
+                    $"if exist \"{exeName}.bak\" del /F /Q \"{exeName}.bak\" >NUL 2>&1\r\n" +
+                    "set /a N=0\r\n" +
+                    ":retry\r\n" +
+                    $"rename \"{exeName}\" \"{exeName}.bak\" >NUL 2>&1\r\n" +
+                    $"if not exist \"{exeName}\" goto replaced\r\n" +
+                    "set /a N+=1\r\n" +
+                    "if !N! GEQ 15 goto failed\r\n" +
+                    "ping -n 2 127.0.0.1 >NUL\r\n" +
+                    "goto retry\r\n" +
+                    ":replaced\r\n" +
+                    $"move /Y \"{exeName}.new\" \"{exeName}\" >NUL 2>&1\r\n" +
+                    $"start \"\" \"%~dp0{exeName}\"\r\n" +
+                    "goto done\r\n" +
+                    ":failed\r\n" +
+                    $"ren \"{exeName}.bak\" \"{exeName}\" >NUL 2>&1\r\n" +
+                    ":done\r\n" +
+                    "del /F /Q \"%~f0\" >NUL 2>&1\r\n";
+
+                System.IO.File.WriteAllText(scriptPath, script, System.Text.Encoding.ASCII);
+
+                // 启动脚本（隐藏窗口），随后退出主程序让脚本接管
+                var psi = new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c start \"\" \"{scriptPath}\"")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
+                System.Diagnostics.Process.Start(psi);
+
+                deleteTarget = null; // 临时文件将由脚本接管，不再清理
+                System.Windows.Forms.Application.Exit();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"写入更新信息时出错: {ex.Message}",
-                    "错误",
+                if (deleteTarget != null)
+                {
+                    try { if (System.IO.File.Exists(deleteTarget)) System.IO.File.Delete(deleteTarget); } catch { }
+                }
+                button1.Enabled = true;
+                button1.Text = "立即更新";
+                MessageBox.Show(
+                    $"更新失败：{ex.Message}\n\n请检查网络或 GitHub 代理设置，也可前往 Release 页面手动下载完整包。",
+                    "更新失败",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
