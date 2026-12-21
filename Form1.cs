@@ -107,6 +107,14 @@ namespace subs_check.win.gui
             trayIcon.Visible = true;
         }
 
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            // 句柄已创建、DPI 已确定，但窗体尚未显示：按当前 DPI 等比缩放整个界面，
+            // 使控件尺寸与 Point 字体的 GDI 物理放大同步，避免 4K 高缩放下文字溢出/重叠。
+            ApplyDpiScaling();
+        }
+
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             if (isExiting)

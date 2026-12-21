@@ -55,6 +55,30 @@ namespace subs_check.win.gui
         private Label p3NodesValue;
 
         /// <summary>
+        /// 高 DPI 统一缩放：界面用运行时绝对像素坐标搭建，而字体是 Point 单位（GDI 会按屏幕 DPI
+        /// 放大渲染）。两者若不在同一坐标系，4K/高缩放屏幕上字体涨大而控件框不变，就会文字溢出、
+        /// 控件重叠。这里关闭 WinForms 隐式 AutoScale 后，在窗体加载时按 DeviceDpi 对整个界面
+        /// 等比缩放一次，使控件与 Point 字体的物理尺寸同步。
+        /// </summary>
+        private void ApplyDpiScaling()
+        {
+            float scale = DeviceDpi / 96f;
+            if (Math.Abs(scale - 1f) < 0.001f) return; // 100% 缩放下无需处理
+
+            Size min = MinimumSize;
+            Size max = MaximumSize;
+            SuspendLayout();
+            Scale(new System.Drawing.SizeF(scale, scale));
+            // Scale() 不会缩放 MinimumSize/MaximumSize，需手动同步，否则高 DPI 下窗口被旧下限卡住
+            if (!min.IsEmpty)
+                MinimumSize = new Size((int)Math.Round(min.Width * scale), (int)Math.Round(min.Height * scale));
+            if (!max.IsEmpty)
+                MaximumSize = new Size((int)Math.Round(max.Width * scale), (int)Math.Round(max.Height * scale));
+            ResumeLayout(true);
+            PerformLayout();
+        }
+
+        /// <summary>
         /// P3 布局骨架：在 InitializeComponent 之后调用，只搬运容器与控件，不改动事件绑定。
         /// </summary>
         private void ApplyP3Layout()

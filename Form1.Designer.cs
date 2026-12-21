@@ -1429,7 +1429,10 @@
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            // 高 DPI 缩放由 ApplyDpiScaling() 在窗体显示后按 DeviceDpi 统一处理。
+            // 这里关闭 WinForms 隐式 AutoScale：界面用运行时绝对坐标搭建，若再叠加
+            // AutoScale 会与 Point 字体的 GDI 放大不同步，导致 4K 屏幕上文字撑破控件重叠。
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.AutoSize = true;
             this.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.ClientSize = new System.Drawing.Size(800, 784);
