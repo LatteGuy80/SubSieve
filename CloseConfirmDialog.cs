@@ -27,33 +27,39 @@ namespace subs_check.win.gui
             MaximizeBox = false;
             MinimizeBox = false;
             ShowInTaskbar = false;
-            ClientSize = new Size(420, 178);
-            BackColor = SystemColors.Control;
-            Font = new Font("Microsoft YaHei UI", 9F);
+            // 与 Form1 一致：关闭隐式 AutoScale，由 OnLoad 中的 ApplyDpiScaling 按 DeviceDpi 统一缩放，
+            // 否则高 DPI 下 Point 字体被 GDI 放大而固定坐标不变，文字会溢出/裁切。
+            AutoScaleMode = AutoScaleMode.None;
+            ClientSize = new Size(480, 192);
+            BackColor = P3Theme.FormBack;
+            Font = P3Theme.UiFont;
 
             var title = new Label
             {
                 Text = "退出程序，还是最小化到系统托盘继续运行？",
-                Location = new Point(20, 18),
-                AutoSize = true,
-                Font = new Font(Font, FontStyle.Bold)
+                Location = new Point(24, 20),
+                Size = new Size(432, 28),
+                AutoSize = false,
+                Font = new Font(P3Theme.TitleFont, FontStyle.Bold),
+                ForeColor = P3Theme.Text
             };
             Controls.Add(title);
 
             var desc = new Label
             {
                 Text = "退出程序：同时停止正在运行的内核并完全退出。\r\n最小化到托盘：程序在后台继续运行，\r\n可从右键托盘图标或双击再次打开的窗口恢复。",
-                Location = new Point(20, 48),
-                Size = new Size(380, 58),
-                ForeColor = SystemColors.GrayText
+                Location = new Point(24, 56),
+                Size = new Size(432, 64),
+                AutoSize = false,
+                ForeColor = P3Theme.Muted
             };
             Controls.Add(desc);
 
             var btnExit = new Button
             {
                 Text = "退出程序",
-                Location = new Point(20, 122),
-                Size = new Size(112, 32)
+                Location = new Point(104, 138),
+                Size = new Size(112, 34)
             };
             btnExit.Click += (s, e) =>
             {
@@ -65,8 +71,8 @@ namespace subs_check.win.gui
             var btnTray = new Button
             {
                 Text = "最小化到托盘",
-                Location = new Point(144, 122),
-                Size = new Size(128, 32)
+                Location = new Point(224, 138),
+                Size = new Size(132, 34)
             };
             btnTray.Click += (s, e) =>
             {
@@ -78,8 +84,8 @@ namespace subs_check.win.gui
             var btnCancel = new Button
             {
                 Text = "取消",
-                Location = new Point(284, 122),
-                Size = new Size(116, 32)
+                Location = new Point(364, 138),
+                Size = new Size(96, 34)
             };
             btnCancel.Click += (s, e) =>
             {
@@ -93,6 +99,27 @@ namespace subs_check.win.gui
             Controls.Add(btnCancel);
             CancelButton = btnCancel;
             AcceptButton = btnTray;
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            ApplyDpiScaling();
+        }
+
+        /// <summary>
+        /// 与主窗口 Form1.ApplyDpiScaling() 同一坐标系：控件用运行时绝对像素，
+        /// Point 字体由 GDI 按 DeviceDpi 放大，因此加载时整体等比缩放一次。
+        /// </summary>
+        private void ApplyDpiScaling()
+        {
+            float scale = DeviceDpi / 96f;
+            if (Math.Abs(scale - 1f) < 0.001f) return;
+
+            SuspendLayout();
+            Scale(new System.Drawing.SizeF(scale, scale));
+            ResumeLayout(true);
+            PerformLayout();
         }
 
         public static CloseAction Ask(IWin32Window owner)
